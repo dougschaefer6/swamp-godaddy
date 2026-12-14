@@ -17,3 +17,7 @@ models:
   - godaddy/domains.ts
   - godaddy/dns.ts
   - godaddy/availability.ts
+
+# Resolve models, workflows and skills relative to this manifest (repo-root layout).
+paths:
+  base: manifest
