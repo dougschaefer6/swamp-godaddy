@@ -1,0 +1,19 @@
+manifestVersion: 1
+name: "@dougschaefer/godaddy"
+version: "2026.12.14.2"
+repository: https://github.com/dougschaefer6/swamp-godaddy
+description: "GoDaddy Domains API toolkit authenticated with a Personal Access Token (Bearer gd_pat_). Read the domain portfolio and full registration detail (authCode never stored as data, contacts opt-in), list DNS records by zone, type, or type and name (v1) or with per-record IDs (v3), check availability in bulk, get name suggestions and the TLD catalogue, and read the account's monthly API usage. DNS add, replace, and delete methods (v1 by type and name, v3 by record ID) are dry-run by default and record a before/planned/after change set. For moving domains away: export whole zones as BIND plus canonical records (forwarding and GoDaddy placeholder records reported, not copied), assess transfer readiness (locks, Domain Protection, DNSSEC, expiry, 60-day rule), change nameservers, remove Domains By Proxy privacy, and unlock a domain for transfer (the authCode is never stored); all writes dry-run by default. No purchase, renewal, or contact operations."
+license: MIT
+additionalFiles:
+  - README.md
+  - LICENSE.txt
+labels:
+  - godaddy
+  - dns
+  - domains
+  - registrar
+  - domain-availability
+models:
+  - godaddy/domains.ts
+  - godaddy/dns.ts
+  - godaddy/availability.ts
