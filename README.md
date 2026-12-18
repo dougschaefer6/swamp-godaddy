@@ -57,6 +57,9 @@ swamp model create @dougschaefer/godaddy-availability my-godaddy-availability \
 
 ### Global arguments
 
+All three models take the same global arguments, and only `apiToken` is
+required:
+
 | Argument    | Default                   | Notes                                                                   |
 | ----------- | ------------------------- | ----------------------------------------------------------------------- |
 | `apiToken`  | (required)                | PAT, marked sensitive. Use a `vault.get` expression.                    |
@@ -66,7 +69,17 @@ swamp model create @dougschaefer/godaddy-availability my-godaddy-availability \
 
 ## Models
 
+The extension ships three models, split along GoDaddy's own API lines:
+`godaddy-domains` for the portfolio, registration detail and the transfer-away
+steps, `godaddy-dns` for zone records through both the v1 type/name routes and
+the v3 record-ID routes, and `godaddy-availability` for availability, name
+suggestions and the TLD catalogue.
+
 ### `@dougschaefer/godaddy-domains`
+
+This model reads the domain portfolio and registration detail, reports the
+account's API usage, and carries the three registrar-side writes a transfer away
+needs, each of which is dry-run by default.
 
 | Method              | What it does                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | Arguments                                                                                    |
 | ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
@@ -98,6 +111,11 @@ carries `freeTierFallback: exposeWhois` or `refuse`. Set
 `allowExposeWhois: true` only with the owner's agreement.
 
 ### `@dougschaefer/godaddy-dns`
+
+This model reads and writes DNS records in zones hosted on GoDaddy nameservers,
+and exports whole zones for loading at another DNS host. The v1 methods below
+act on every record of a type and name at once; the v3 methods in the next
+section address one record by ID.
 
 | Method           | What it does                                                                                                                                                                                                                                                                                                                                                                                       | Arguments                                                               |
 | ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
@@ -213,6 +231,9 @@ Pass a record name of `@` as JSON (`--input '{"name":"@", ...}'`), not as
 
 ### `@dougschaefer/godaddy-availability`
 
+This model is read-only and never purchases anything. It checks whether names
+are available, suggests alternatives, and lists the TLDs GoDaddy sells.
+
 | Method     | What it does                                                                                                                                                                                                                                 | Arguments                                         |
 | ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
 | `check`    | Checks one to 500 names in one request through the read-only bulk endpoint (`POST /v1/domains/available`). Writes one `availability` resource per name. Prices are converted from GoDaddy's micro-units to decimal amounts. Never purchases. | `domains[]`, `checkType` (`FAST` default, `FULL`) |
@@ -254,6 +275,9 @@ not the code.
 the change, because a read straight after the PATCH still shows the old value.
 
 ## Using the data in workflows
+
+The methods write their results as swamp data, so later workflow steps read them
+through CEL rather than calling GoDaddy again:
 
 ```yaml
 # All domain names on the account
